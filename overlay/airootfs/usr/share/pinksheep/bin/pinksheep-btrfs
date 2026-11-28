@@ -53,6 +53,19 @@ if [[ "$(cat "$DROPIN" 2>/dev/null)" != "$attendu" ]]; then
     mkdir -p "$(dirname "$DROPIN")"
     printf '%s\n' "$attendu" > "$DROPIN"
 fi
+# Présentation du sous-menu (testé en VM le 28/11 : nom anglais, ordre mélangé,
+# colonnes coupées par le cadre du thème). Les dernières valeurs du fichier l'emportent.
+CONF_BTRFS=/etc/default/grub-btrfs/config
+if [[ -f $CONF_BTRFS ]] && ! grep -q '^# >>> PinkSheep' "$CONF_BTRFS"; then
+    cat >> "$CONF_BTRFS" <<'FIN'
+# >>> PinkSheep (pinksheep-btrfs)
+GRUB_BTRFS_SUBMENUNAME="Instantanés PinkSheep"
+GRUB_BTRFS_TITLE_FORMAT=("date" "description")
+GRUB_BTRFS_SUBVOLUME_SORT="-rootid"
+GRUB_BTRFS_LIMIT="10"
+# <<< PinkSheep
+FIN
+fi
 if [[ -d /run/systemd/system ]]; then          # système démarré (pas l'installeur)
     systemctl daemon-reload
     systemctl enable --now grub-btrfsd.service >/dev/null 2>&1
