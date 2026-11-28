@@ -34,7 +34,8 @@ command -v arch-audit >/dev/null && failles="$(timeout 60 arch-audit -u 2>/dev/n
 depot="$(cat /etc/pinksheep/depot 2>/dev/null || cat /usr/share/pinksheep/depot.conf 2>/dev/null)"
 installe="$(cut -d' ' -f1 /etc/pinksheep/version 2>/dev/null)"
 if [[ -n "$depot" && -n "$installe" ]]; then
-    distant="$(timeout 20 git ls-remote "$depot" HEAD 2>/dev/null | cut -f1)"
+    branche="$(cat /etc/pinksheep/branche 2>/dev/null || echo main)"
+    distant="$(timeout 20 git ls-remote "$depot" "refs/heads/$branche" 2>/dev/null | cut -f1)"
     [[ -n "$distant" && "$distant" != "$installe"* ]] && pinksheep=1
 fi
 
