@@ -1,0 +1,7 @@
+# PinkSheep — disque chiffré utilisable avec un clavier AZERTY au démarrage
+---
+type:       "job"
+name:       "pinksheepazerty"
+interface:  "python"
+script:     "main.py"
+noconfig:   true

@@ -136,6 +136,7 @@ Des pages avec la souris et des boutons *Suivant* :
    - **Installer à côté** : PinkSheep se met à côté de Windows. Un curseur permet de choisir la place de chacun. C'est **le bon choix pour un seul disque**.
    - **Effacer le disque** : seulement sur un disque vide ou dédié à PinkSheep.
    - **Partitionnement manuel** : pour les experts.
+   - Case **Chiffrer le système** (facultatif) : protège tes fichiers si le PC est volé. Choisis une **phrase de passe longue** (au moins 12 caractères, par exemple quatre mots) : l'installeur en accepte de très courtes, mais elle ne se change pas facilement ensuite. Au démarrage, elle est demandée **une seule fois**, dans le menu de démarrage. Tape-la normalement en AZERTY, sans caractère fait avec **AltGr** (@ # { € …), sans **É** majuscule ni **^ ¨**, et sans la touche **\* µ** : ces caractères-là ne passent pas dans le menu de démarrage. Le déverrouillage peut prendre jusqu'à une trentaine de secondes : c'est normal.
 5. **Utilisateur** : ton nom, ton nom de connexion et ton mot de passe.
 6. **Résumé** : vérifie bien le disque choisi, puis **Installer**.
 
