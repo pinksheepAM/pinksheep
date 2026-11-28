@@ -91,7 +91,13 @@ GRUB
 FIN
     chmod 755 "$SCRIPT_FOND"
     regler GRUB_THEME "\"$CIBLE/theme.txt\""
-    regler GRUB_GFXMODE auto
+    # UEFI : la résolution de l'écran. BIOS : « auto » donne souvent 800×600,
+    # trop petit pour le thème ; on demande d'abord une vraie résolution.
+    if [[ -d /sys/firmware/efi ]]; then
+        regler GRUB_GFXMODE auto
+    else
+        regler GRUB_GFXMODE '"1920x1080,1600x900,1280x1024,1440x900,1366x768,1024x768,auto"'
+    fi
     regler GRUB_TERMINAL_OUTPUT gfxterm
     rm -f "$REPERE_TEXTE"
     message="Thème PinkSheep appliqué au menu de démarrage."
