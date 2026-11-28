@@ -26,6 +26,8 @@ sudo outils/activer-caelestia.sh --depot-local _depot   # 3. sur le PC de test
 tests/tester-caelestia.sh                    # 4. dans la session « PinkSheep (Caelestia) »
 ```
 
+À l'étape 3, le dépôt est copié dans `/var/cache/pinksheep-depot` (pacman ne peut pas lire ton dossier personnel). Si l'installation échoue, `/etc/pacman.conf` est remis comme avant ; l'original d'avant le tout premier essai reste dans `/etc/pacman.conf.avant-caelestia`. Si `jack2` est installé, pacman propose de le remplacer par `pipewire-jack` : réponds Oui (c'est la réponse par défaut).
+
 ## Règles
 
 1. On ne change jamais une seule version : on change le lot entier, on reconstruit, on teste.

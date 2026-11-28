@@ -24,6 +24,9 @@ mkdir -p "$IMAGES/FondsEcran"
 # Un fichier normal trouvé à la place du lien est mis de côté, jamais supprimé.
 lier() {
     local cible="$1" source="$2"
+    # Caelestia n'a pas encore généré ce thème (1re session) : on garde les
+    # couleurs actuelles, le lien sera fait à la prochaine ouverture de session.
+    [[ -e "$source" ]] || return 0
     mkdir -p "$(dirname "$cible")"
     [[ -L "$cible" && "$(readlink "$cible")" == "$source" ]] && return
     [[ -e "$cible" || -L "$cible" ]] && mv -f "$cible" "$cible.avant-caelestia"

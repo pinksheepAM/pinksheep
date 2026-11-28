@@ -16,12 +16,34 @@ source "$ICI/versions.conf"
 
 LOCAL=""
 if [[ "${1:-}" == --depot-local ]]; then
-    LOCAL="$(realpath "${2:?Indique le dossier du dépôt (_depot)}")"
-    [[ -f "$LOCAL/$DEPOT_NOM.db" ]] || { echo "Pas de dépôt dans $LOCAL"; exit 1; }
+    source_depot="$(realpath "${2:?Indique le dossier du dépôt (_depot)}")"
+    [[ -f "$source_depot/$DEPOT_NOM.db" ]] || { echo "Pas de dépôt dans $source_depot"; exit 1; }
+    # pacman télécharge avec l'utilisateur « alpm », qui ne peut pas lire ton
+    # dossier personnel : on copie le dépôt dans un endroit lisible par tous.
+    LOCAL=/var/cache/pinksheep-depot
+    rm -rf "$LOCAL"; mkdir -p "$LOCAL"
+    cp -rL "$source_depot/." "$LOCAL/"
+    chown -R root:root "$LOCAL"; chmod -R a+rX,go-w "$LOCAL"
+    if id alpm >/dev/null 2>&1; then
+        runuser -u alpm -- test -r "$LOCAL/$DEPOT_NOM.db" \
+            || { echo "Le dépôt copié dans $LOCAL n'est pas lisible par pacman."; exit 1; }
+    fi
 fi
 
 echo ":: Dépôt PinkSheep dans /etc/pacman.conf"
-cp /etc/pacman.conf "/etc/pacman.conf.avant-caelestia"
+# Sauvegarde de l'original une seule fois (un 2e lancement ne l'écrase pas),
+# et copie de l'état actuel : en cas d'échec, pacman.conf est remis comme avant.
+[[ -e /etc/pacman.conf.avant-caelestia ]] || cp /etc/pacman.conf /etc/pacman.conf.avant-caelestia
+AVANT="$(mktemp)"; cp /etc/pacman.conf "$AVANT"
+REUSSI=0
+remettre() {
+    if [[ $REUSSI -eq 0 ]]; then
+        cp "$AVANT" /etc/pacman.conf
+        echo "[!] Échec : /etc/pacman.conf a été remis comme avant."
+    fi
+    rm -f "$AVANT"
+}
+trap remettre EXIT
 sed -i "/^\[$DEPOT_NOM\]/,/^$/d" /etc/pacman.conf
 # Placé APRÈS les dépôts officiels : un paquet officiel du même nom gagne toujours.
 if [[ -n "$LOCAL" ]]; then
@@ -35,7 +57,11 @@ else
 fi
 
 echo ":: Installation (avec mise à jour complète du système, comme toujours sur Arch)"
-pacman -Syu --needed pinksheep-caelestia
+# Caelestia a besoin de pipewire-jack, qui remplace jack2 : --ask 4 fait que
+# pacman propose « Oui » par défaut à ce remplacement (au lieu de « Non »).
+ASK=(); pacman -Qq jack2 >/dev/null 2>&1 && { ASK=(--ask 4); echo "   (jack2 sera remplacé par pipewire-jack)"; }
+pacman -Syu --needed "${ASK[@]}" pinksheep-caelestia
+REUSSI=1
 
 echo ":: Vérification"
 pinksheep-caelestia-verifier || true
