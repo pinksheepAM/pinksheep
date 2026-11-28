@@ -167,6 +167,14 @@ cp -rT "$ICI/overlay/airootfs" "$PROFIL/airootfs"
 if git -C "$ICI" rev-parse HEAD >/dev/null 2>&1; then
     git -c safe.directory="$ICI" -C "$ICI" log -1 --format='%h — %s (%cd)' --date=format:'%d/%m/%Y' \
         > "$PROFIL/airootfs/usr/share/pinksheep/VERSION"
+    # Branche d'origine : un système installé depuis une ISO de test suit SA branche
+    # (sinon sa première mise à jour le remettrait sur main en perdant des fonctions)
+    branche="${PINKSHEEP_BRANCHE:-$(git -c safe.directory="$ICI" -C "$ICI" rev-parse --abbrev-ref HEAD)}"
+    if [[ "$branche" == HEAD ]]; then   # HEAD détachée : la branche distante qui contient ce commit
+        branche="$(git -c safe.directory="$ICI" -C "$ICI" branch -r --contains HEAD --format='%(refname:lstrip=3)' | grep -vx HEAD | head -n1)"
+    fi
+    printf '%s\n' "${branche:-main}" > "$PROFIL/airootfs/usr/share/pinksheep/BRANCHE"
+    printf '   Branche suivie par les mises à jour : %s\n' "${branche:-main}"
 fi
 
 # Paquets supplémentaires du système live

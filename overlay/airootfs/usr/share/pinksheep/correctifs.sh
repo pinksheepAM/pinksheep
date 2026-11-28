@@ -95,3 +95,18 @@ for c in 00-pinksheep-instantane.hook pinksheep-grub-silencieux.hook; do
         rm -f "/etc/pacman.d/hooks/$c"
     fi
 done
+
+# 2026-11 (1.1.7) : SÉCURITÉ — /usr/share/pinksheep doit appartenir à root.
+# Les versions précédentes de pinksheep-maj le laissaient à ton utilisateur, ce qui
+# rendait modifiables sans mot de passe des scripts lancés ensuite avec sudo.
+if [[ -n "$(find /usr/share/pinksheep \( ! -user root -o -perm -o+w \) -print -quit 2>/dev/null)" ]]; then
+    chown -R root:root /usr/share/pinksheep && chmod -R go-w /usr/share/pinksheep
+    echo "   -> Sécurité : les fichiers PinkSheep du système appartiennent de nouveau à root"
+fi
+
+# 2026-11 (1.1.7) : heure synchronisée par internet
+if ! systemctl is-enabled systemd-timesyncd.service >/dev/null 2>&1; then
+    systemctl enable --now systemd-timesyncd.service >/dev/null 2>&1 && \
+        echo "   -> Heure du PC synchronisée automatiquement par internet"
+fi
+
