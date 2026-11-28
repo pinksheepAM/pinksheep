@@ -2,8 +2,9 @@
 # ╭──────────────────────────────────────────────────────────────╮
 # │  PinkSheep — instantané du système (Timeshift)                │
 # │                                                              │
-# │  Pris tout seul avant chaque mise à jour (crochet pacman),    │
-# │  au plus un par heure. Permet de revenir en arrière si une    │
+# │  Pris tout seul avant chaque mise à jour (crochet pacman, au  │
+# │  plus un par heure ; pinksheep-maj en prend toujours un).     │
+# │  Permet de revenir en arrière si une                          │
 # │  mise à jour casse quelque chose :                            │
 # │      sudo timeshift --restore     (ou l'appli Timeshift)      │
 # │                                                              │
@@ -20,23 +21,29 @@ REPERE=/var/lib/pinksheep/dernier-instantane
 JOURNAL=/var/log/pinksheep-instantane.log
 GARDER=3                # instantanés automatiques gardés (les plus anciens sont supprimés)
 MIN_INTERVALLE=3600     # pas plus d'un instantané automatique par heure
-MIN_LIBRE_GO=15         # place libre minimum sur le disque du système
+MIN_LIBRE_GO=10         # place libre minimum (mode rsync seulement ; btrfs ne copie rien)
 
-MODE=manuel; QUOI=""
+MODE=manuel; QUOI=""; LIMITE=oui
 case "${1:-}" in
     avant-pacman) MODE=auto ;;
-    avant-maj) MODE=auto; QUOI="PinkSheep" ;;
+    avant-maj) MODE=auto; QUOI="PinkSheep"; LIMITE=non ;;
     --liste) MODE=liste ;;
     --configurer) MODE=configurer ;;
     "") ;;
-    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
     *) echo "Option inconnue : $1"; exit 0 ;;
 esac
 
 [[ $EUID -eq 0 ]] || { echo "À lancer avec sudo : sudo pinksheep-instantane $*"; exit 0; }
 command -v timeshift >/dev/null || { [[ $MODE == auto ]] || echo "Timeshift n'est pas installé."; exit 0; }
-# Pendant l'installation (chroot), rien
-[[ -d /run/systemd/system ]] || exit 0
+# Pendant l'installation, rien : l'installeur travaille dans un chroot où /run
+# est monté depuis le système live (donc /run/systemd/system existe quand même).
+[[ -n "${PINKSHEEP_INSTALLATION:-}" ]] && exit 0
+if command -v systemd-detect-virt >/dev/null; then
+    systemd-detect-virt --quiet --chroot 2>/dev/null && exit 0
+else
+    [[ -d /run/systemd/system ]] || exit 0
+fi
 
 # Réglage de Timeshift adapté au disque : btrfs (instantanés instantanés) si le
 # système est en btrfs avec les sous-volumes @ / @home, sinon rsync.
@@ -93,7 +100,7 @@ esac
 
 [[ -f "$CONF" ]] || configurer >/dev/null || exit 0
 
-if [[ $MODE == auto && -f "$REPERE" ]]; then
+if [[ $MODE == auto && $LIMITE == oui && -f "$REPERE" ]]; then
     if (( $(date +%s) - $(stat -c %Y "$REPERE") < MIN_INTERVALLE )); then
         echo "   (instantané de moins d'une heure : on le garde)"; exit 0
     fi

@@ -66,7 +66,8 @@ Presentation {
                   "<font color='#ff7eb6'>SUPER + Entrée</font>  terminal<br/>" +
                   "<font color='#ff7eb6'>SUPER + E</font>  fichiers<br/>" +
                   "<font color='#ff7eb6'>SUPER + Q</font>  fermer une fenêtre<br/>" +
-                  "<font color='#ff7eb6'>SUPER + 1…0</font>  changer de bureau"
+                  "<font color='#ff7eb6'>SUPER + &amp; é &quot; …</font>  changer de bureau (rangée du haut)<br/><br/>" +
+                  "<font color='#c8a2ff'>sudo</font> demande le mot de passe de ton compte"
         }
     }
 

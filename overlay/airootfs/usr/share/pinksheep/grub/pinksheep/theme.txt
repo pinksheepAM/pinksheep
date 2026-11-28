@@ -9,7 +9,7 @@ desktop-color: "#1a1220"
 terminal-font: "Noto Sans Mono Regular 14"
 # Messages de démarrage (« Chargement de Linux… ») : dans une carte, à la place du menu
 terminal-left: "50%-350"
-terminal-top: "9%+240"
+terminal-top: "6%+240"
 # GRUB impose au moins 80 colonnes × 24 lignes : sinon il agrandit et recentre
 terminal-width: "700"
 terminal-height: "540"
@@ -18,7 +18,7 @@ terminal-box: "menu_*.png"
 
 + image {
     left = 50%-75
-    top = 9%
+    top = 6%
     width = 150
     height = 150
     file = "mouton.png"
@@ -26,7 +26,7 @@ terminal-box: "menu_*.png"
 
 + label {
     left = 0
-    top = 9%+160
+    top = 6%+160
     width = 100%
     height = 50
     align = "center"
@@ -37,7 +37,7 @@ terminal-box: "menu_*.png"
 
 + boot_menu {
     left = 50%-300
-    top = 9%+240
+    top = 6%+240
     width = 600
     height = 390
     menu_pixmap_style = "menu_*.png"
@@ -58,7 +58,7 @@ terminal-box: "menu_*.png"
 + label {
     id = "__timeout__"
     left = 0
-    top = 9%+655
+    top = 6%+650
     width = 100%
     height = 30
     align = "center"
@@ -69,7 +69,7 @@ terminal-box: "menu_*.png"
 
 + label {
     left = 0
-    top = 100%-50
+    top = 100%-34
     width = 100%
     height = 30
     align = "center"
