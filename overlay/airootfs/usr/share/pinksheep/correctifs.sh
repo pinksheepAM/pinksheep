@@ -86,7 +86,6 @@ if command -v flatpak >/dev/null && [[ ! -f /etc/pinksheep/heroic-installe ]]; t
     fi
 fi
 
-<<<<<<< HEAD
 # 2026-11 (installeur-securite) : système en btrfs → instantanés Timeshift dans le menu de
 # démarrage (grub-btrfs). Sur ext4 (installations d'avant), rien.
 if [[ "$(findmnt -no FSTYPE / 2>/dev/null)" == btrfs && -f /etc/default/grub ]] \
@@ -107,7 +106,7 @@ if /usr/local/bin/pinksheep-depot --etat 2>/dev/null | grep -q "prêt mais pas a
         echo "   -> Dépôt PinkSheep non activé (sudo pinksheep-depot pour voir pourquoi)"
     fi
 fi
-=======
+
 # 2026-11 (1.1.6) : les crochets pacman PinkSheep passent de /etc/pacman.d/hooks
 # (lu aussi quand on construit un chroot ou une ISO depuis ce PC, où ils échouaient)
 # à /usr/share/libalpm/hooks (propre à ce système seulement)
@@ -132,4 +131,3 @@ if ! systemctl is-enabled systemd-timesyncd.service >/dev/null 2>&1; then
         echo "   -> Heure du PC synchronisée automatiquement par internet"
 fi
 
->>>>>>> main
