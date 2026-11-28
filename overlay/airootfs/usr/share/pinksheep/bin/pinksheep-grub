@@ -105,8 +105,15 @@ else
     message="Menu de démarrage régénéré."
 fi
 
+# Menu plus lisible : sans les entrées techniques « … (EFI BootNext) » de GRUB 2.16
+# (« UEFI Firmware Settings » reste disponible)
+[[ -x /etc/grub.d/31_efi_bootnext ]] && chmod -x /etc/grub.d/31_efi_bootnext
+
 if ((MKCONFIG)); then
     CFG=/boot/grub/grub.cfg
+    # Entrées du menu en français (« Options avancées… ») : langue du système
+    langue="$(sed -n 's/^LANG=//p' /etc/locale.conf 2>/dev/null | tr -d '"')"
+    export LANG="${langue:-fr_FR.UTF-8}" LANGUAGE="${langue%%_*}"
     ancien_cfg="$(mktemp)"; cp "$CFG" "$ancien_cfg" 2>/dev/null
     windows_avant="$(grep -c "^menuentry .*Windows" "$ancien_cfg" 2>/dev/null)"
     if ! grub-mkconfig -o "$CFG"; then

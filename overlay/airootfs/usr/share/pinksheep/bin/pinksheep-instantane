@@ -22,9 +22,10 @@ GARDER=3                # instantanés automatiques gardés (les plus anciens so
 MIN_INTERVALLE=3600     # pas plus d'un instantané automatique par heure
 MIN_LIBRE_GO=15         # place libre minimum sur le disque du système
 
-MODE=manuel
+MODE=manuel; QUOI=""
 case "${1:-}" in
     avant-pacman) MODE=auto ;;
+    avant-maj) MODE=auto; QUOI="PinkSheep" ;;
     --liste) MODE=liste ;;
     --configurer) MODE=configurer ;;
     "") ;;
@@ -108,7 +109,7 @@ fi
 
 if [[ $MODE == auto ]]; then
     echo "   Instantané du système avant la mise à jour (la toute première fois : quelques minutes)…"
-    commentaire="PinkSheep : avant mise à jour $(date '+%d/%m %H:%M')"
+    commentaire="PinkSheep : avant mise à jour${QUOI:+ $QUOI} $(date '+%d/%m %H:%M')"
 else
     commentaire="PinkSheep : à la main $(date '+%d/%m %H:%M')"
 fi

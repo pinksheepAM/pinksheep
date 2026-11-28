@@ -53,6 +53,8 @@ fi
 # Les lignes « Chargement de Linux… » de GRUB : retirées du script qui écrit le menu.
 # Une mise à jour de GRUB remet ce script d'origine : le crochet pacman les retire à nouveau.
 silence_grub() {
+    # GRUB 2.16 : entrées techniques « … (EFI BootNext) » masquées (remises à chaque mise à jour de grub)
+    [[ -x /etc/grub.d/31_efi_bootnext ]] && chmod -x /etc/grub.d/31_efi_bootnext
     [[ -f "$LINUX_GRUB" ]] || return 0
     local motif="^[[:space:]]*echo[[:space:]]+'\\\$\(echo \"\\\$message\" \| grub_quote\)'[[:space:]]*$"
     if grep -Eq "$motif" "$LINUX_GRUB"; then

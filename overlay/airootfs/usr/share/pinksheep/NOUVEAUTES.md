@@ -1,5 +1,13 @@
 # Nouveautés de PinkSheep
 
+## PinkSheep 1.1.7 (28/11/2026)
+
+- Sécurité : les fichiers PinkSheep du système appartiennent de nouveau à l'administrateur (root). Jusqu'ici, une mise à jour les laissait à ton compte, ce qui permettait de les modifier sans mot de passe.
+- pinksheep-maj prend un instantané du système avant de remplacer quoi que ce soit.
+- Un PC installé depuis une ISO de test suit désormais la branche de cette ISO (avant, sa première mise à jour le remettait sur la version principale en perdant des fonctions).
+- L'heure du PC se règle toute seule par internet.
+- Menu de démarrage : entrées en français, sans les entrées techniques « EFI BootNext », et jusqu'à 6 entrées visibles sans faire défiler.
+
 ## PinkSheep 1.1.6 (28/11/2026)
 
 - Correctif : l'instantané d'avant mise à jour ne se déclenche plus (en échouant) quand tu construis un paquet ou une ISO depuis ton PC. Il ne concerne que ton système.
