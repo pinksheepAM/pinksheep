@@ -1,5 +1,27 @@
 # Nouveautés de PinkSheep
 
+## PinkSheep 1.1.8 (28/11/2026)
+
+- Installation : plus d'instantané pris pendant l'installation (il prenait jusqu'à 12 Go sur un disque ext4 et bloquait ensuite les vrais instantanés).
+- pinksheep-maj prend toujours son instantané, même si un autre a été pris dans l'heure. En mode ext4, le minimum de place libre passe de 15 à 10 Go.
+- pinksheep-maj rappelle que sudo demande le mot de passe de ton compte (3 erreurs = 10 minutes d'attente).
+- Menu de démarrage : « Options avancées » en français dès l'installation ; en BIOS, une vraie résolution au lieu de 800×600 ; l'aide du bas ne chevauche plus le menu.
+- Le journal de l'installeur est gardé dans /var/log/pinksheep-installation.log.
+- Diaporama de l'installeur : raccourcis des bureaux corrigés pour le clavier AZERTY.
+
+## PinkSheep 1.1.7 (28/11/2026)
+
+- Sécurité : les fichiers PinkSheep du système appartiennent de nouveau à l'administrateur (root). Jusqu'ici, une mise à jour les laissait à ton compte, ce qui permettait de les modifier sans mot de passe.
+- pinksheep-maj prend un instantané du système avant de remplacer quoi que ce soit.
+- Un PC installé depuis une ISO de test suit désormais la branche de cette ISO (avant, sa première mise à jour le remettait sur la version principale en perdant des fonctions).
+- L'heure du PC se règle toute seule par internet.
+- Menu de démarrage : entrées en français, sans les entrées techniques « EFI BootNext », et jusqu'à 6 entrées visibles sans faire défiler.
+
+## PinkSheep 1.1.6 (28/11/2026)
+
+- Correctif : l'instantané d'avant mise à jour ne se déclenche plus (en échouant) quand tu construis un paquet ou une ISO depuis ton PC. Il ne concerne que ton système.
+- Construction de l'ISO : plus de mise à jour partielle du système, et l'en-tête de build.sh dit clairement ce qu'il installe.
+
 ## PinkSheep 1.1.5 (27/11/2026)
 
 - Affichage à l'écran : le volume, le micro, la luminosité, Verr. Maj et Verr. Num s'affichent en bas de l'écran, aux couleurs de ton fond.

@@ -256,6 +256,7 @@ systemctl enable power-profiles-daemon.service 2>/dev/null || true
 # Résolution des noms (DNS) : l'installation peut laisser /etc/resolv.conf pointer vers
 # systemd-resolved ; on l'active pour que le DNS marche dans tous les cas
 systemctl enable systemd-resolved.service
+systemctl enable systemd-timesyncd.service   # heure à jour par internet
 
 # Bluetooth : pas d'« A2DP duplex », qui rend certaines enceintes muettes
 install -Dm644 "$PINKSHEEP_DIR/systeme/wireplumber/51-pinksheep-bluetooth.conf" \
@@ -284,8 +285,10 @@ if [[ -f /usr/lib/systemd/system/swayosd-libinput-backend.service ]]; then
 fi
 
 # Instantané Timeshift avant chaque mise à jour (réglé au premier lancement)
+# (dans le dossier « système » des crochets : il ne s'applique qu'à CE système,
+#  pas aux chroots ou ISO construits depuis ce PC)
 install -Dm644 "$PINKSHEEP_DIR/systeme/pacman/00-pinksheep-instantane.hook" \
-    /etc/pacman.d/hooks/00-pinksheep-instantane.hook
+    /usr/share/libalpm/hooks/00-pinksheep-instantane.hook
 
 # Jeux Epic, GOG, Amazon : Heroic (Flatpak, comme les autres applis de la boutique)
 if command -v flatpak >/dev/null && \
@@ -318,7 +321,10 @@ if [[ -f /etc/default/grub ]]; then
     if [[ "$(findmnt -no FSTYPE / 2>/dev/null)" == btrfs ]]; then
         /usr/local/bin/pinksheep-btrfs --sans-mkconfig || alerte "instantanés dans le menu de démarrage non activés"
     fi
-    grub-mkconfig -o /boot/grub/grub.cfg || alerte "grub-mkconfig a échoué"
+    # Langue du système pour les textes du menu (« Options avancées… » en français)
+    langue="$(sed -n 's/^LANG=//p' /etc/locale.conf 2>/dev/null | tr -d '"')"
+    LANG="${langue:-fr_FR.UTF-8}" LANGUAGE="${langue%%_*}" \
+        grub-mkconfig -o /boot/grub/grub.cfg || alerte "grub-mkconfig a échoué"
     info "GRUB configuré (Windows apparaîtra dans le menu s'il est détecté)"
 elif compgen -G "/boot/loader/entries/*.conf" >/dev/null; then
     sed -i 's/^title\s\+Arch Linux/title   PinkSheep/' /boot/loader/entries/*.conf
@@ -346,6 +352,7 @@ printf '%s\n' "$(date +%F)" > /etc/pinksheep/version-installee
 # Adresse du dépôt pour « pinksheep-maj » (mises à jour de PinkSheep)
 [[ -f "$PINKSHEEP_DIR/depot.conf" && ! -f /etc/pinksheep/depot ]] && cp "$PINKSHEEP_DIR/depot.conf" /etc/pinksheep/depot
 [[ -f "$PINKSHEEP_DIR/VERSION" ]] && cp "$PINKSHEEP_DIR/VERSION" /etc/pinksheep/version
+[[ -f "$PINKSHEEP_DIR/BRANCHE" ]] && cp "$PINKSHEEP_DIR/BRANCHE" /etc/pinksheep/branche
 
 printf '\n%sPinkSheep est installé !%s\n' "$ROSE" "$RAZ"
 printf '   Redémarre, connecte-toi, puis appuie sur SUPER + H pour voir les raccourcis.\n'

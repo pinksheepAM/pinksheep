@@ -28,6 +28,8 @@ ETC="$RACINE/etc/pinksheep"
 BIN="$RACINE/usr/local/bin"
 DONNEES="${XDG_DATA_HOME:-$HOME/.local/share}/pinksheep"
 SOURCE="$DONNEES/source"
+# Branche suivie : celle d'où vient le système (une ISO de test suit sa branche de test)
+BRANCHE="$(cat "$ETC/branche" 2>/dev/null || echo main)"
 CONF="$HOME/.config"
 SUDO="${PINKSHEEP_SUDO-sudo}"           # vide pendant les tests
 
@@ -58,6 +60,7 @@ depot_url() { cat "$ETC/depot" 2>/dev/null || cat "$PS/depot.conf" 2>/dev/null; 
 # Si seul le DNS est en panne (cas d'une ISO d'avant la 1.1), on le répare tout seul.
 verifier_reseau() {
     local hote
+    case "$(depot_url)" in /*|file://*) return 0 ;; esac   # dépôt local (atelier, tests)
     hote="$(depot_url | sed -E 's#^[a-z+]+://([^/:]+).*#\1#')"
     [[ -n "$hote" ]] || hote=github.com
     getent hosts "$hote" >/dev/null 2>&1 && return 0
@@ -83,11 +86,12 @@ recuperer_git() {
     ERREUR_GIT="$(mktemp)"
     if [[ -d "$SOURCE/.git" ]]; then
         git -C "$SOURCE" remote set-url origin "$url"
-        git -C "$SOURCE" fetch -q origin 2>"$ERREUR_GIT" || erreur_git
-        git -C "$SOURCE" reset -q --hard "origin/$(git -C "$SOURCE" rev-parse --abbrev-ref HEAD)" 2>"$ERREUR_GIT" || erreur_git
+        git -C "$SOURCE" fetch -q origin "$BRANCHE" 2>"$ERREUR_GIT" || erreur_git
+        git -C "$SOURCE" checkout -q -B "$BRANCHE" "origin/$BRANCHE" 2>"$ERREUR_GIT" || erreur_git
+        git -C "$SOURCE" reset -q --hard "origin/$BRANCHE" 2>"$ERREUR_GIT" || erreur_git
     else
         rm -rf "$SOURCE"
-        git clone -q "$url" "$SOURCE" 2>"$ERREUR_GIT" || erreur_git
+        git clone -q --branch "$BRANCHE" "$url" "$SOURCE" 2>"$ERREUR_GIT" || erreur_git
     fi
     rm -f "$ERREUR_GIT"
     VERSION="$(git -C "$SOURCE" log -1 --format='%h — %s (%cd)' --date=format:'%d/%m/%Y')"
@@ -127,7 +131,10 @@ maj_systeme() {
 set -e
 nouveau="$1"; ps="$2"; bin="$3"; etc="$4"; racine="$5"
 tmp="${ps}.nouveau"
-rm -rf "$tmp"; cp -a "$nouveau" "$tmp"
+# Copie qui appartient à root : sinon les scripts que pinksheep-maj lance ensuite
+# avec sudo (setup.sh, correctifs.sh) seraient modifiables sans mot de passe.
+rm -rf "$tmp"; cp -a --no-preserve=ownership "$nouveau" "$tmp"
+if [[ $EUID -eq 0 ]]; then chown -R root:root "$tmp"; chmod -R go-w "$tmp"; fi
 rm -rf "${ps}.ancien"; [[ -d "$ps" ]] && mv "$ps" "${ps}.ancien"
 mv "$tmp" "$ps"; rm -rf "${ps}.ancien"
 chmod 755 "$ps/setup.sh" "$ps"/bin/* 2>/dev/null || true
@@ -259,6 +266,16 @@ ANCIEN="$(mktemp -d)"
 trap 'rm -rf "$ANCIEN"' EXIT
 [[ -d "$PS/skel" ]] && cp -a "$PS/skel/." "$ANCIEN/"
 
+# Le mot de passe demandé par sudo est celui de TON compte (pas celui
+# d'administrateur), et 3 erreurs de suite le bloquent 10 minutes sans prévenir.
+if [[ -n "$SUDO" ]] && ! sudo -n true 2>/dev/null; then
+    info "Mot de passe demandé : celui de ton compte (pas l'administrateur). 3 erreurs = 10 minutes d'attente."
+fi
+
+# Instantané AVANT de remplacer quoi que ce soit (pinksheep-maj en prend toujours un)
+if [[ -z "$RACINE" && -x "$BIN/pinksheep-instantane" ]]; then
+    $SUDO "$BIN/pinksheep-instantane" avant-maj || true
+fi
 maj_systeme
 [[ -z "${PINKSHEEP_SANS_PAQUETS:-}" ]] && maj_paquets
 if [[ -f "$PS/correctifs.sh" && -z "$RACINE" ]]; then
@@ -271,7 +288,9 @@ regenerer
 if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" && -z "$RACINE" ]] && command -v pinksheep-boutons >/dev/null; then
     pinksheep-boutons --maj || alerte "boutons des fenêtres : relance « pinksheep-boutons --maj » plus tard"
 fi
-printf '%s\n' "$VERSION" | $SUDO tee "$ETC/version" >/dev/null
+printf '%s\n' "$VERSION" | $SUDO tee "$ETC/version" "$PS/VERSION" >/dev/null
+# La branche suivie, aussi à côté des fichiers (la copie ci-dessus l'a effacée)
+printf '%s\n' "$BRANCHE" | $SUDO tee "$PS/BRANCHE" >/dev/null
 
 # Nouvelle version de PinkSheep ? On affiche ses nouveautés une fois.
 nouvelle="$(cat "$PS/VERSION_PINKSHEEP" 2>/dev/null)"

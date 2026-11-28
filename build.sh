@@ -16,6 +16,15 @@
 # │      --sans-graphique        ISO avec l'installeur texte seul │
 # │      --recompiler-calamares  force une nouvelle compilation   │
 # │  Résultat : iso/pinksheep-AAAA.MM.JJ-x86_64.iso                │
+# │                                                              │
+# │  ⚠ Il modifie la machine qui construit : mise à jour complète │
+# │  du système (pacman -Syu) + archiso, dépendances de Calamares │
+# │  installées, dossier /var/tmp/pinksheep-aur, éventuellement   │
+# │  un compte « pinksheep-build ». Fait pour la VM atelier.      │
+# │  Sur un PC de tous les jours : compiler Calamares à part dans │
+# │  un chroot propre (makechrootpkg), le déposer dans            │
+# │  _construction/depot/ ; build.sh le réutilise sans rien       │
+# │  installer d'autre que archiso.                               │
 # ╰──────────────────────────────────────────────────────────────╯
 set -euo pipefail
 
@@ -46,7 +55,8 @@ if [[ $EUID -ne 0 ]]; then
 fi
 
 etape "Installation des outils (archiso)"
-pacman -Sy --needed --noconfirm archiso
+# Jamais « -Sy » seul : ça laisserait le système à moitié mis à jour
+pacman -Syu --needed --noconfirm archiso
 
 # ────────────────────────────────────────────────────────────────
 # Calamares (installeur graphique) depuis l'AUR
@@ -157,6 +167,14 @@ cp -rT "$ICI/overlay/airootfs" "$PROFIL/airootfs"
 if git -C "$ICI" rev-parse HEAD >/dev/null 2>&1; then
     git -c safe.directory="$ICI" -C "$ICI" log -1 --format='%h — %s (%cd)' --date=format:'%d/%m/%Y' \
         > "$PROFIL/airootfs/usr/share/pinksheep/VERSION"
+    # Branche d'origine : un système installé depuis une ISO de test suit SA branche
+    # (sinon sa première mise à jour le remettrait sur main en perdant des fonctions)
+    branche="${PINKSHEEP_BRANCHE:-$(git -c safe.directory="$ICI" -C "$ICI" rev-parse --abbrev-ref HEAD)}"
+    if [[ "$branche" == HEAD ]]; then   # HEAD détachée : la branche distante qui contient ce commit
+        branche="$(git -c safe.directory="$ICI" -C "$ICI" branch -r --contains HEAD --format='%(refname:lstrip=3)' | grep -vx HEAD | head -n1)"
+    fi
+    printf '%s\n' "${branche:-main}" > "$PROFIL/airootfs/usr/share/pinksheep/BRANCHE"
+    printf '   Branche suivie par les mises à jour : %s\n' "${branche:-main}"
 fi
 
 # Paquets supplémentaires du système live
