@@ -312,7 +312,10 @@ if [[ -f /etc/default/grub ]]; then
     if [[ ! -f /etc/pinksheep/grub-texte ]]; then
         /usr/local/bin/pinksheep-grub --theme --sans-mkconfig || alerte "thème GRUB non appliqué (menu texte gardé)"
     fi
-    grub-mkconfig -o /boot/grub/grub.cfg || alerte "grub-mkconfig a échoué"
+    # Langue du système pour les textes du menu (« Options avancées… » en français)
+    langue="$(sed -n 's/^LANG=//p' /etc/locale.conf 2>/dev/null | tr -d '"')"
+    LANG="${langue:-fr_FR.UTF-8}" LANGUAGE="${langue%%_*}" \
+        grub-mkconfig -o /boot/grub/grub.cfg || alerte "grub-mkconfig a échoué"
     info "GRUB configuré (Windows apparaîtra dans le menu s'il est détecté)"
 elif compgen -G "/boot/loader/entries/*.conf" >/dev/null; then
     sed -i 's/^title\s\+Arch Linux/title   PinkSheep/' /boot/loader/entries/*.conf
