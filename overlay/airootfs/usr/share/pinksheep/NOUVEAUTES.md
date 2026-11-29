@@ -3,7 +3,7 @@
 ## PinkSheep 1.1.8 (28/11/2026)
 
 - Installation : plus d'instantané pris pendant l'installation (il prenait jusqu'à 12 Go sur un disque ext4 et bloquait ensuite les vrais instantanés).
-- pinksheep-maj prend toujours son instantané, même si un autre a été pris dans l'heure. En mode ext4, le minimum de place libre passe de 15 à 10 Go.
+- pinksheep-maj prend toujours son instantané, même si un autre a été pris dans l'heure. En mode ext4, le tout premier instantané n'est pris que s'il reste au moins 10 Go libres après lui (il recopie tout le système) ; les suivants ne copient que ce qui a changé et demandent 3 Go.
 - pinksheep-maj rappelle que sudo demande le mot de passe de ton compte (3 erreurs = 10 minutes d'attente).
 - Menu de démarrage : « Options avancées » en français dès l'installation ; en BIOS, une vraie résolution au lieu de 800×600 ; l'aide du bas ne chevauche plus le menu.
 - Le journal de l'installeur est gardé dans /var/log/pinksheep-installation.log.
