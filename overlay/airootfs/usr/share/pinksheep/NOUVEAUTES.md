@@ -1,9 +1,20 @@
 # Nouveautés de PinkSheep
 
+## PinkSheep 1.1.9 (29/11/2026)
+
+Corrections trouvées en testant l'installation dans des machines virtuelles.
+
+- Installation réparée : depuis la 1.1.8, une installation neuve depuis une clé échouait à l'avant-dernière étape (« Variables manquantes : f,f. ») et le PC ne démarrait pas. Les PC déjà installés n'étaient pas touchés.
+- Instantanés en ext4 : le tout premier recopie tout le système (environ 15 Go). Il n'est maintenant pris que s'il reste au moins 10 Go libres après lui ; sinon un message explique pourquoi. Les suivants ne copient que ce qui a changé et demandent 3 Go libres. Avec btrfs (le choix par défaut), rien ne change.
+- Menu de démarrage : « Options avancées » est vraiment en français après une installation.
+- Son : pipewire-jack remplace jack2 sans la question « Supprimer jack2 ? [o/N] », qui annulait toute la mise à jour si on appuyait sur Entrée.
+- hyprpm installé (Arch l'a sorti du paquet Hyprland). Les boutons des fenêtres restent indisponibles pour l'instant : leur module n'est pas encore compatible avec Hyprland 0.57.
+- Fabrication de l'ISO plus sûre : elle s'arrête si un dossier système du PC est resté monté, et refuse les commandes d'installation que Calamares ne saurait pas lire.
+
 ## PinkSheep 1.1.8 (28/11/2026)
 
 - Installation : plus d'instantané pris pendant l'installation (il prenait jusqu'à 12 Go sur un disque ext4 et bloquait ensuite les vrais instantanés).
-- pinksheep-maj prend toujours son instantané, même si un autre a été pris dans l'heure. En mode ext4, le tout premier instantané n'est pris que s'il reste au moins 10 Go libres après lui (il recopie tout le système) ; les suivants ne copient que ce qui a changé et demandent 3 Go.
+- pinksheep-maj prend toujours son instantané, même si un autre a été pris dans l'heure. En mode ext4, le minimum de place libre passe de 15 à 10 Go.
 - pinksheep-maj rappelle que sudo demande le mot de passe de ton compte (3 erreurs = 10 minutes d'attente).
 - Menu de démarrage : « Options avancées » en français dès l'installation ; en BIOS, une vraie résolution au lieu de 800×600 ; l'aide du bas ne chevauche plus le menu.
 - Le journal de l'installeur est gardé dans /var/log/pinksheep-installation.log.
