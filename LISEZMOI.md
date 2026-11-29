@@ -1,5 +1,10 @@
 # 🐑 PinkSheep
 
+> [!WARNING]
+> **Projet perso en test, pas encore audité.** PinkSheep est en cours de développement et n'a pas encore passé d'audit de sécurité. Ne l'installe pas sur un PC qui contient des données importantes. Cet avertissement sera retiré une fois l'audit terminé.
+>
+> **Personal project under testing, not yet audited.** PinkSheep is still in development and has not had a security review. Please don't install it on a computer that holds important data. This notice will be removed once the audit is done.
+
 Ta distribution Linux perso : base **Arch Linux**, bureau **Hyprland** (config Lua, version 0.57+), **couleurs générées automatiquement à partir du fond d'écran**, outils de terminal stylés, et pilotes graphiques détectés automatiquement (dont ta **GTX 1660 Super**).
 
 ---
