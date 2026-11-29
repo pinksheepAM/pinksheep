@@ -125,8 +125,11 @@ done < "$PINKSHEEP_DIR/paquets.txt"
 pac -S "${ESSENTIELS[@]}" || echec "Un paquet essentiel n'a pas pu être installé (voir le message ci-dessus)."
 
 etape "Installation des applis bonus"
-DISPO=(); ABSENTS=()
+DISPO=(); ABSENTS=(); JACK=0
 for p in "${BONUS[@]}"; do
+    # pipewire-jack remplace jack2 (tiré par pacstrap) : --noconfirm répondrait Non
+    # et ferait échouer tout le groupe. Il est installé à part, juste après.
+    if [[ "$p" == pipewire-jack ]] && pacman -Q jack2 >/dev/null 2>&1; then JACK=1; continue; fi
     if pacman -Si "$p" >/dev/null 2>&1; then DISPO+=("$p"); else ABSENTS+=("$p"); fi
 done
 [[ ${#ABSENTS[@]} -gt 0 ]] && alerte "Introuvables dans les dépôts (ignorés) : ${ABSENTS[*]}"
@@ -134,6 +137,8 @@ if ! pac -S "${DISPO[@]}"; then
     alerte "Installation groupée impossible, on essaie une par une…"
     for p in "${DISPO[@]}"; do pac -S "$p" || alerte "ignoré : $p"; done
 fi
+# --ask 4 : Oui au remplacement de jack2, seulement dans cette commande
+((JACK)) && { pac -S --ask 4 pipewire-jack || alerte "jack2 gardé (pipewire-jack non installé)"; }
 
 # ────────────────────────────────────────────────────────────────
 etape "Outils et thème PinkSheep"

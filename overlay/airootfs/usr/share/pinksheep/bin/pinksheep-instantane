@@ -24,7 +24,10 @@ MIN_INTERVALLE=3600     # pas plus d'un instantané automatique par heure
 # Mode rsync seulement (btrfs ne copie rien) :
 MARGE_GO=10             # place qui doit rester libre APRÈS le tout premier instantané
 MIN_LIBRE_GO=3          # place libre minimum pour les suivants (ils ne copient que ce qui a changé)
-EXCLUS=(/home /root /var/cache/pacman/pkg /var/lib/flatpak /var/tmp)   # comme « exclude » ci-dessous
+# Dossiers que Timeshift laisse vraiment de côté. Pas /var/lib/flatpak ni /var/tmp :
+# au 1er instantané, Timeshift réécrit sa liste d'exclusions (ne garde que /home/<toi>
+# et /root) ; ils sont donc copiés (constaté en VM le 29/11 : 3,5 Go de Flatpak).
+EXCLUS=(/home /root /var/cache/pacman/pkg)
 
 MODE=manuel; QUOI=""; LIMITE=oui
 case "${1:-}" in
