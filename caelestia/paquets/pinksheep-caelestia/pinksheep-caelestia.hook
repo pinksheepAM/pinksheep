@@ -23,4 +23,5 @@ Target = libcava
 [Action]
 Description = [PinkSheep] Vérification de Caelestia après la mise à jour…
 When = PostTransaction
-Exec = /usr/bin/pinksheep-caelestia-verifier --pacman
+# || true : en cas de repli, le vérificateur affiche son propre message ; pas d'« erreur » pacman en plus
+Exec = /bin/sh -c '/usr/bin/pinksheep-caelestia-verifier --pacman || true'

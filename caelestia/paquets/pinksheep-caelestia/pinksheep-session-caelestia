@@ -27,6 +27,8 @@ if ! /usr/bin/pinksheep-caelestia-verifier --rapide; then
     echo "!! Caelestia n'est pas en état de marche : session classique à la place"
     printf '%s\n' "Caelestia n'a pas démarré (vérification échouée le $(date '+%d/%m à %H:%M')). Détails : $JOURNAL" \
         > "$ETAT/caelestia-repli"
+    # Le message s'affichera une fois le bureau classique ouvert
+    /usr/bin/pinksheep-caelestia-garde --annoncer &
     lancer
 fi
 

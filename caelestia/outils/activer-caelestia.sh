@@ -57,10 +57,15 @@ else
 fi
 
 echo ":: Installation (avec mise à jour complète du système, comme toujours sur Arch)"
-# Caelestia a besoin de pipewire-jack, qui remplace jack2 : --ask 4 fait que
-# pacman propose « Oui » par défaut à ce remplacement (au lieu de « Non »).
-ASK=(); pacman -Qq jack2 >/dev/null 2>&1 && { ASK=(--ask 4); echo "   (jack2 sera remplacé par pipewire-jack)"; }
-pacman -Syu --needed "${ASK[@]}" pinksheep-caelestia
+# Caelestia a besoin de pipewire-jack, qui remplace jack2. --ask 4 répondrait Oui
+# à toutes les questions de la commande : on ne l'utilise que pour ce remplacement,
+# à part, après la mise à jour complète (que tu peux relire et refuser).
+if pacman -Qq jack2 >/dev/null 2>&1; then
+    pacman -Syu
+    echo "   jack2 est remplacé par pipewire-jack (le son passe par PipeWire)."
+    pacman -S --needed --ask 4 pipewire-jack
+fi
+pacman -Syu --needed pinksheep-caelestia
 REUSSI=1
 
 echo ":: Vérification"

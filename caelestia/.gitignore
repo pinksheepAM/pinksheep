@@ -14,3 +14,4 @@ paquets/*/*.tar.zst
 paquets/*/*.zip
 paquets/*/*.ttf
 paquets/*/*.sig
+paquets/ttf-rubik-vf/*.txt

@@ -2,7 +2,7 @@
 # garde-fou de démarrage, vérification après mise à jour, réglages PinkSheep.
 pkgname=pinksheep-caelestia
 pkgver=2026.09
-pkgrel=2
+pkgrel=3
 pkgdesc='Session PinkSheep basée sur Caelestia, avec repli automatique sur la session classique'
 arch=('any')
 url='https://github.com/pinksheepAM/pinksheep'

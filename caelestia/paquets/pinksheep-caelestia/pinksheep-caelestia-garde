@@ -7,8 +7,9 @@
 # │  pour ne jamais rester devant un écran vide.                  │
 # │                                                              │
 # │  pinksheep-caelestia-garde             (lancé par Hyprland)   │
-# │  pinksheep-caelestia-garde --annoncer  (session classique :   │
-# │        explique pourquoi Caelestia n'a pas été utilisé)       │
+# │  pinksheep-caelestia-garde --annoncer  (lancé par             │
+# │        pinksheep-session-caelestia en cas de repli : explique │
+# │        pourquoi Caelestia n'a pas été utilisé)                │
 # ╰──────────────────────────────────────────────────────────────╯
 ETAT="${XDG_STATE_HOME:-$HOME/.local/state}/pinksheep"
 mkdir -p "$ETAT"
@@ -16,9 +17,12 @@ JOURNAL="$ETAT/session-caelestia.log"
 
 if [[ "${1:-}" == --annoncer ]]; then
     if [[ -f "$ETAT/caelestia-repli" ]]; then
-        sleep 5
-        notify-send -a PinkSheep -u normal "Session classique" "$(cat "$ETAT/caelestia-repli")"
-        rm -f "$ETAT/caelestia-repli"
+        # Attendre le service de notifications de la session classique (SwayNC)
+        for _ in $(seq 60); do pgrep -u "$UID" -x swaync >/dev/null && break; sleep 1; done
+        sleep 3
+        notify-send -a PinkSheep -u critical -- "Session classique à la place de Caelestia" \
+            "$(cat "$ETAT/caelestia-repli") Rien n'est cassé : Caelestia reviendra tout seul une fois réparé par une mise à jour." \
+            && rm -f "$ETAT/caelestia-repli"
     fi
     exit 0
 fi
