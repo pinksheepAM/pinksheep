@@ -120,6 +120,7 @@ if ((MKCONFIG)); then
     # Entrées du menu en français (« Options avancées… ») : langue du système
     langue="$(sed -n 's/^LANG=//p' /etc/locale.conf 2>/dev/null | tr -d '"')"
     export LANG="${langue:-fr_FR.UTF-8}" LANGUAGE="${langue%%_*}"
+    unset LC_ALL LC_MESSAGES     # sinon ils passent avant LANG (menu en anglais)
     ancien_cfg="$(mktemp)"; cp "$CFG" "$ancien_cfg" 2>/dev/null
     windows_avant="$(grep -c "^menuentry .*Windows" "$ancien_cfg" 2>/dev/null)"
     if ! grub-mkconfig -o "$CFG"; then

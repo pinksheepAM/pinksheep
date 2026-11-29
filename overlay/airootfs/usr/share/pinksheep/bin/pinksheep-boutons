@@ -49,7 +49,7 @@ fi
 
 [[ $EUID -ne 0 ]] || { echo "Lance-le sans sudo : pinksheep-boutons (le mot de passe sera demandé)."; exit 1; }
 [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] || { echo "À lancer depuis ta session Hyprland (dans un terminal du bureau)."; exit 1; }
-command -v hyprpm >/dev/null || { echo "hyprpm est introuvable (il vient avec Hyprland)."; exit 1; }
+command -v hyprpm >/dev/null || { echo "hyprpm est introuvable : installe-le avec « sudo pacman -S hyprpm » (pinksheep-maj le fait aussi)."; exit 1; }
 
 if [[ $MODE == desactiver ]]; then
     hyprpm disable hyprbars >/dev/null 2>&1
