@@ -200,6 +200,16 @@ else
 fi
 sort -u -o "$PROFIL/packages.x86_64" "$PROFIL/packages.x86_64"
 
+# Calamares remplace lui-même les $nom dans les commandes de shellprocess et refuse
+# toute l'étape (setup.sh compris) s'il en trouve un qu'il ne connaît pas.
+# Seuls ${ROOT}, ${USER} et ${gs[...]} sont permis.
+for conf in "$PROFIL"/airootfs/etc/calamares/modules/shellprocess*.conf; do
+    [[ -f "$conf" ]] || continue
+    if grep -v '^[[:space:]]*#' "$conf" | sed -E 's/\$\{(ROOT|USER|gs\[[^]]*\])\}//g' | grep -q '\$'; then
+        erreur "$(basename "$conf") contient une variable que Calamares ne connaît pas (\$…) : l'installation échouerait. Seuls \${ROOT}, \${USER} et \${gs[...]} sont permis."
+    fi
+done
+
 # Nom, étiquette et droits des fichiers (profiledef.sh est un script bash :
 # les lignes ajoutées à la fin remplacent les valeurs du dessus)
 cat >> "$PROFIL/profiledef.sh" <<'EOF'
@@ -238,15 +248,40 @@ if [[ "$(tty)" == /dev/tty1 && -z "${PINKSHEEP_DEJA_LANCE:-}" ]]; then
 fi
 EOF
 
+# Rien ne doit rester monté dans le dossier de travail : sinon « rm -rf » entrerait
+# dans le /proc, /sys ou /dev du PC, et l'image copierait le /proc du PC
+# (constaté en VM le 29/11 : /proc resté monté, mkarchiso a continué).
+TRAVAIL="$CONSTRUCTION/travail"
+verifier_demonte() {
+    local restes
+    restes="$(findmnt -rn -o TARGET | grep -F -- "$TRAVAIL/" || true)"
+    [[ -z "$restes" ]] || erreur "Des dossiers sont encore montés dans $TRAVAIL :
+$restes
+Démonte-les avant de relancer (sudo umount -R <dossier>). Rien n'a été supprimé."
+}
+
 etape "Fabrication de l'ISO (10 à 30 min, ~2 Go de téléchargement)"
-rm -rf "$CONSTRUCTION/travail"
-mkarchiso -v -w "$CONSTRUCTION/travail" -o "$SORTIE" "$PROFIL"
+verifier_demonte
+rm -rf --one-file-system "$TRAVAIL"
+mkarchiso -v -w "$TRAVAIL" -o "$SORTIE" "$PROFIL"
 
 ISO="$(ls -t "$SORTIE"/pinksheep-*.iso | head -n1)"
+
+# L'image ne doit contenir aucun fichier de /proc ou /sys (ceux du PC, si un montage est resté)
+verifier_demonte
+SFS="$TRAVAIL/iso/arch/x86_64/airootfs.sfs"
+if [[ -f "$SFS" ]]; then
+    if unsquashfs -l "$SFS" | grep -qE '^squashfs-root/(proc|sys)/.'; then
+        rm -f -- "$ISO"
+        erreur "L'image contient des fichiers de /proc ou /sys du PC (un montage était resté actif) : ISO supprimée. Relance la fabrication."
+    fi
+else
+    alerte "airootfs.sfs introuvable : contrôle de /proc dans l'image non fait"
+fi
 ( cd "$SORTIE" && sha256sum "$(basename "$ISO")" > "$(basename "$ISO").sha256" )
 
 etape "Nettoyage"
-rm -rf "$CONSTRUCTION/travail"
+rm -rf --one-file-system "$TRAVAIL"
 
 printf '\n%sISO prête :%s %s (%s)\n' "$ROSE" "$RAZ" "$ISO" "$(du -h "$ISO" | cut -f1)"
 if [[ $CALAMARES -eq 1 ]]; then
