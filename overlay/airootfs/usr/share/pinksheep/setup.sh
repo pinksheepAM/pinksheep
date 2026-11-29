@@ -314,7 +314,8 @@ if [[ -f /etc/default/grub ]]; then
     fi
     # Langue du système pour les textes du menu (« Options avancées… » en français)
     langue="$(sed -n 's/^LANG=//p' /etc/locale.conf 2>/dev/null | tr -d '"')"
-    LANG="${langue:-fr_FR.UTF-8}" LANGUAGE="${langue%%_*}" \
+    # env -u : Calamares impose LC_ALL=C, qui passe avant LANG et LANGUAGE
+    env -u LC_ALL -u LC_MESSAGES LANG="${langue:-fr_FR.UTF-8}" LANGUAGE="${langue%%_*}" \
         grub-mkconfig -o /boot/grub/grub.cfg || alerte "grub-mkconfig a échoué"
     info "GRUB configuré (Windows apparaîtra dans le menu s'il est détecté)"
 elif compgen -G "/boot/loader/entries/*.conf" >/dev/null; then

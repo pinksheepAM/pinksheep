@@ -21,7 +21,10 @@ REPERE=/var/lib/pinksheep/dernier-instantane
 JOURNAL=/var/log/pinksheep-instantane.log
 GARDER=3                # instantanés automatiques gardés (les plus anciens sont supprimés)
 MIN_INTERVALLE=3600     # pas plus d'un instantané automatique par heure
-MIN_LIBRE_GO=10         # place libre minimum (mode rsync seulement ; btrfs ne copie rien)
+# Mode rsync seulement (btrfs ne copie rien) :
+MARGE_GO=10             # place qui doit rester libre APRÈS le tout premier instantané
+MIN_LIBRE_GO=3          # place libre minimum pour les suivants (ils ne copient que ce qui a changé)
+EXCLUS=(/home /root /var/cache/pacman/pkg /var/lib/flatpak /var/tmp)   # comme « exclude » ci-dessous
 
 MODE=manuel; QUOI=""; LIMITE=oui
 case "${1:-}" in
@@ -106,9 +109,30 @@ if [[ $MODE == auto && $LIMITE == oui && -f "$REPERE" ]]; then
     fi
 fi
 
+# Taille (en Go) d'un premier instantané rsync : tout le système sauf les dossiers exclus
+# (seulement ceux qui sont sur le même disque que /)
+taille_premier_go() {
+    local utilise exclus=0 d disque
+    utilise=$(df --output=used -k / | tail -n1)
+    disque=$(stat -c %d /)
+    for d in "${EXCLUS[@]}"; do
+        [[ -d "$d" && "$(stat -c %d "$d")" == "$disque" ]] || continue
+        exclus=$(( exclus + $(du -skx -- "$d" 2>/dev/null | cut -f1) ))
+    done
+    echo $(( (utilise - exclus) / 1024 / 1024 + 1 ))
+}
+
 if ! grep -q '"btrfs_mode" : "true"' "$CONF"; then
     libre=$(( $(df --output=avail -k / | tail -n1) / 1024 / 1024 ))
-    if (( libre < MIN_LIBRE_GO )); then
+    if [[ -z "$(timeshift --list 2>/dev/null | grep -Eo '[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}' | head -n1)" ]]; then
+        # Le tout premier instantané rsync recopie tout le système : il ne doit pas remplir le disque
+        besoin=$(taille_premier_go)
+        if (( libre < besoin + MARGE_GO )); then
+            echo "   [!] Pas d'instantané : le premier recopie tout le système (~${besoin} Go) et il ne reste que ${libre} Go libres."
+            echo "       Il faut au moins $(( besoin + MARGE_GO )) Go libres. Avec un disque en btrfs, les instantanés ne prennent presque pas de place."
+            exit 0
+        fi
+    elif (( libre < MIN_LIBRE_GO )); then
         echo "   [!] Moins de ${MIN_LIBRE_GO} Go libres : pas d'instantané cette fois (la mise à jour continue)."
         exit 0
     fi
