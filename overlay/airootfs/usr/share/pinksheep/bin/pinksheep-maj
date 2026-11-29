@@ -177,9 +177,24 @@ maj_paquets() {
     else
         info "nouveaux paquets : ${manquants[*]}"
     fi
+    # pipewire-jack remplace jack2 : pacman demanderait « Supprimer jack2 ? [o/N] »
+    # (Entrée = Non = toute la mise à jour annulée). On le fait à part, juste après.
+    local jack=0 garder=() p
+    if pacman -Q jack2 >/dev/null 2>&1; then
+        for p in ${manquants[@]+"${manquants[@]}"}; do
+            if [[ "$p" == pipewire-jack ]]; then jack=1; else garder+=("$p"); fi
+        done
+        manquants=(${garder[@]+"${garder[@]}"})
+    fi
     # Sur Arch, on installe toujours avec une mise à jour complète (pas de mise à jour partielle)
     printf '%s   Mise à jour complète du système en même temps (pacman -Syu).%s\n' "$GRIS" "$RAZ"
     $SUDO pacman -Syu --needed ${manquants[@]+"${manquants[@]}"} || alerte "pacman a signalé un problème (voir ci-dessus)"
+    if ((jack)); then
+        # Base à jour et système à jour : pas de mise à jour partielle.
+        # --ask 4 répond Oui à « Supprimer jack2 ? », et seulement dans cette commande.
+        printf '%s   jack2 est remplacé par pipewire-jack (le son passe par PipeWire).%s\n' "$GRIS" "$RAZ"
+        $SUDO pacman -S --needed --ask 4 pipewire-jack || alerte "remplacement de jack2 par pipewire-jack non fait (sans gravité)"
+    fi
 }
 
 # ── Partie utilisateur ────────────────────────────────────────

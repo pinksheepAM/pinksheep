@@ -49,6 +49,7 @@ essentiel playerctl
 essentiel xdg-user-dirs
 essentiel xdg-utils
 bonus     pipewire-jack
+bonus     hyprpm          # boutons des fenêtres (hyprbars) ; paquet à part chez Arch depuis 0.56.2-4
 bonus     blueman
 bonus     pavucontrol
 bonus     cliphist
