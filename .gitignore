@@ -5,3 +5,16 @@ iso/
 *.sha256
 _depot/
 __pycache__/
+
+# Fichiers produits par depot/construire.sh (makepkg / makechrootpkg) dans
+# les dossiers de recettes : sources téléchargées, compilation, paquets
+depot/paquets/*/*
+!depot/paquets/*/PKGBUILD
+caelestia/paquets/*/src/
+caelestia/paquets/*/pkg/
+caelestia/paquets/*/*.pkg.tar.*
+caelestia/paquets/*/*.tar.gz
+caelestia/paquets/*/*.log
+caelestia/paquets/qt6-m3shapes-pinksheep/m3shapes/
+caelestia/paquets/pinksheep-caelestia/dots/
+caelestia/paquets/pinksheep-caelestia/versions.conf

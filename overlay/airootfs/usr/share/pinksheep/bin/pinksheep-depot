@@ -69,7 +69,7 @@ fi
 # introuvable ferait échouer toutes les mises à jour (pacman -Syu) du PC.
 # Pas en ligne (pas encore publié, pas d'internet) : on n'active rien, et
 # pinksheep-maj réessaiera à la prochaine mise à jour.
-if ! curl -fsSL --max-time 30 -o /dev/null -- "$DEPOT_URL/$DEPOT_NOM.db"; then
+if ! curl -fsL --max-time 30 -o /dev/null -- "$DEPOT_URL/$DEPOT_NOM.db"; then
     echo "Le dépôt PinkSheep n'est pas joignable pour l'instant ($DEPOT_URL) : pas activé."
     echo "Rien n'a changé ; pinksheep-maj réessaiera à la prochaine mise à jour."
     exit 2
