@@ -54,11 +54,15 @@ if [[ -d "$ICI/caelestia/paquets" ]]; then
 fi
 
 echo ":: Chroot de construction ($CHROOT)"
+# pipewire-jack dans le chroot de base : sinon, quand libcava (qui tire « jack »
+# par portaudio) est ajouté avec -I aux paquets suivants, pacman choisit jack2,
+# qui entre en conflit avec pipewire-jack (constaté au retest VM du 29/11 ;
+# même correctif que caelestia/outils/construire-depot.sh).
 if [[ ! -d "$CHROOT/root" ]]; then
     mkdir -p "$CHROOT"
-    mkarchroot "$CHROOT/root" base-devel
+    mkarchroot "$CHROOT/root" base-devel pipewire-jack
 else
-    arch-nspawn "$CHROOT/root" pacman -Syu --noconfirm
+    arch-nspawn "$CHROOT/root" pacman -Syu --needed --noconfirm pipewire-jack
 fi
 
 rm -rf "$SORTIE"; mkdir -p "$SORTIE"
