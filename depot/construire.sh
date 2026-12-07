@@ -71,9 +71,16 @@ for dossier in "${paquets[@]}"; do
     echo ":: Construction de $(basename "$dossier")"
     cd "$dossier"
     rm -f ./*.pkg.tar.zst
-    args=()
-    for f in "${locaux[@]}"; do args+=(-I "$f"); done
-    makechrootpkg -c -r "$CHROOT" "${args[@]}"
+    if [[ "$(basename "$dossier")" == pinksheep-caelestia ]]; then
+        # Fichiers et scripts seulement, rien à compiler : hors chroot, comme dans
+        # caelestia/outils/construire-depot.sh (déjà testé). Dans le chroot, sa source
+        # git échouerait (git n'y est pas installé).
+        makepkg --nodeps --clean --force
+    else
+        args=()
+        for f in "${locaux[@]}"; do args+=(-I "$f"); done
+        makechrootpkg -c -r "$CHROOT" "${args[@]}"
+    fi
     for f in ./*.pkg.tar.zst; do
         [[ "$f" == *-debug-* ]] && continue
         cp "$f" "$SORTIE/"
