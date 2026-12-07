@@ -92,6 +92,9 @@ if ((PUBLIER)); then
     envoi="$(mktemp -d)"
     cp -L ./*.pkg.tar.zst ./*.pkg.tar.zst.sig "$envoi/"
     for ext in db db.sig files files.sig; do cp -L "$DEPOT_NOM.$ext" "$envoi/$DEPOT_NOM.$ext"; done
+    # Clé PUBLIQUE à côté des paquets : activer-caelestia.sh (branche caelestia) la
+    # télécharge, puis la compare à l'empreinte figée avant de lui faire confiance.
+    gpg --armor --export "$CLE_EMPREINTE" > "$envoi/cle-publique.asc"
     gh release view "$DEPOT_RELEASE" >/dev/null 2>&1 || \
         gh release create "$DEPOT_RELEASE" --title "Dépôt pacman PinkSheep" \
             --notes "Paquets PinkSheep signés. Ne pas supprimer : pacman télécharge ici."
