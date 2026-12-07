@@ -22,7 +22,7 @@ if [[ "${1:-}" == --depot-local ]]; then
     # dossier personnel : on copie le dépôt dans un endroit lisible par tous.
     LOCAL=/var/cache/pinksheep-depot
     rm -rf "$LOCAL"; mkdir -p "$LOCAL"
-    cp -rL "$source_depot/." "$LOCAL/"
+    cp -RL "$source_depot/." "$LOCAL/"
     chown -R root:root "$LOCAL"; chmod -R a+rX,go-w "$LOCAL"
     if id alpm >/dev/null 2>&1; then
         runuser -u alpm -- test -r "$LOCAL/$DEPOT_NOM.db" \
