@@ -65,6 +65,16 @@ if [[ "${empreinte_fichier^^}" != "${CLE_EMPREINTE^^}" ]]; then
     exit 1
 fi
 
+# 1 bis. Le dépôt doit être EN LIGNE avant d'être ajouté à pacman : un dépôt
+# introuvable ferait échouer toutes les mises à jour (pacman -Syu) du PC.
+# Pas en ligne (pas encore publié, pas d'internet) : on n'active rien, et
+# pinksheep-maj réessaiera à la prochaine mise à jour.
+if ! curl -fsSL --max-time 30 -o /dev/null -- "$DEPOT_URL/$DEPOT_NOM.db"; then
+    echo "Le dépôt PinkSheep n'est pas joignable pour l'instant ($DEPOT_URL) : pas activé."
+    echo "Rien n'a changé ; pinksheep-maj réessaiera à la prochaine mise à jour."
+    exit 2
+fi
+
 # 2. pacman fait confiance à cette clé, et seulement pour ce qu'elle signe
 pacman-key --list-keys >/dev/null 2>&1 || pacman-key --init >/dev/null 2>&1
 if ! pacman-key --list-keys "$CLE_EMPREINTE" >/dev/null 2>&1; then
